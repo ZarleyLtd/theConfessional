@@ -1,4 +1,5 @@
 /* Bar Bill Claims – plain CSS (no Tailwind) */
+@import url('jp-logo.css');
 
 /* ---------- Base & layout ---------- */
 body {
@@ -2771,4 +2772,14 @@ body {
 .statement-table__balance {
   color: #e2e8f0;
   font-weight: 500;
+}
+
+/* ---------- "Created by" JP logo credit (cursor-sites-shared/jp-logo) ---------- */
+.app-credit {
+  margin-top: 2rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  --jp-logo-color: #f59e0b;
+  --jp-logo-focus: #f59e0b;
 }
