@@ -220,8 +220,16 @@ body {
 .claims-products-topbar__spacer {
   min-width: 1px;
 }
+/* Nudge Home / Back / View Bill down to clear the account bar (⚡ and name chip) above them.
+   Relative offset only, so nothing else on the page moves. */
+.claims-products-topbar .claims-home-btn,
+.claims-products-topbar .claims-view-bill-btn {
+  position: relative;
+  top: 0.75rem;
+}
 
 .app {
+  position: relative; /* anchors .account-bar */
   max-width: 42rem;
   margin-left: auto;
   margin-right: auto;
@@ -2776,10 +2784,305 @@ body {
 
 /* ---------- "Created by" JP logo credit (cursor-sites-shared/jp-logo) ---------- */
 .app-credit {
+  position: relative; /* paint above the fixed .claims-hero-bg (z-index 0) */
+  z-index: 1;
   margin-top: 2rem;
   text-align: center;
   font-size: 0.75rem;
   color: #94a3b8;
   --jp-logo-color: #f59e0b;
   --jp-logo-focus: #f59e0b;
+}
+
+/* ---------- Account bar: Connect chip + ⚡ God Mode (account-session.js) ---------- */
+/* Spans the top of the app: ⚡ / back button on the left, account chip on the right. */
+.account-bar {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.account-bar > * {
+  pointer-events: auto;
+}
+.account-bar__chip {
+  margin-left: auto;
+}
+.account-bar__chip {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.85);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.account-bar__chip:hover {
+  background: #334155;
+}
+.account-bar__chip--signed-in {
+  border-color: #d97706;
+}
+.account-bar__god,
+.account-bar__home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid #475569;
+  border-radius: 50%;
+  background: #334155; /* filled, as the old hover state */
+  font-size: 1.2rem;
+  line-height: 1;
+  text-decoration: none;
+}
+.account-bar__god {
+  border-color: #d97706;
+}
+.account-bar__god:hover,
+.account-bar__home:hover {
+  background: #475569;
+}
+
+/* ---------- Account dialogs: Connect / Register / Reset / Account ---------- */
+.account-dialog {
+  position: fixed;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  background: #1e293b;
+  color: #f1f5f9;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+  width: min(92vw, 360px);
+  max-height: min(90vh, 640px);
+}
+.account-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.72);
+}
+.account-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 640px);
+}
+.account-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid #334155;
+}
+.account-dialog__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.account-dialog__close {
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #cbd5e1;
+}
+.account-dialog__body {
+  padding: 12px 16px 8px;
+  overflow: auto;
+}
+.account-dialog__note,
+.account-dialog__who {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+.account-dialog__label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.account-dialog__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #475569;
+  border-radius: 0.5rem;
+  background: #0f172a;
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 1rem;
+}
+.account-dialog__input:focus {
+  outline: 2px solid #f59e0b;
+  outline-offset: 1px;
+}
+.account-dialog__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.account-dialog__link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #fbbf24;
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.account-dialog__msg {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: #cbd5e1;
+}
+.account-dialog__msg--error {
+  color: #fca5a5;
+}
+.account-dialog__msg--success {
+  color: #86efac;
+}
+.account-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #334155;
+}
+
+/* ---------- God Mode locked (non-admin) ---------- */
+.godmode-locked {
+  position: relative;
+  z-index: 1;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 3rem;
+  text-align: center;
+}
+.godmode-locked__icon {
+  font-size: 2.5rem;
+}
+.godmode-locked__title {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 2rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.godmode-locked__text {
+  color: #e2e8f0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.godmode-locked__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.godmode-locked__actions .claims-share-btn {
+  text-decoration: none;
+}
+
+/* ---------- God Mode → Users (user-admin.js) ---------- */
+.user-admin__title {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.user-admin__title:first-child {
+  margin-top: 0;
+}
+.user-admin__invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.user-admin__select {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #475569;
+  border-radius: 0.5rem;
+  background: #0f172a;
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.user-admin__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.user-admin__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  background: rgba(30, 41, 59, 0.85);
+}
+.user-admin__row--disabled {
+  opacity: 0.6;
+}
+.user-admin__who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.user-admin__meta {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+.user-admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.user-admin__code {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #d97706;
+  border-radius: 0.75rem;
+  background: rgba(245, 158, 11, 0.12);
+}
+.user-admin__code-label {
+  margin: 0;
+  font-weight: 600;
+}
+.user-admin__code-value {
+  margin: 0.35rem 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #fbbf24;
+}
+.user-admin__code-note {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+.user-admin__msg {
+  margin-top: 1rem;
+  color: #fca5a5;
 }

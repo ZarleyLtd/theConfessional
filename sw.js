@@ -1,0 +1,62 @@
+// Installable-app service worker (cursor-sites-shared/installable-app).
+// Precaches the app shell; network-first for same-origin GETs, cache fallback when offline.
+// Backend (Supabase) and CDN requests are other origins and are never cached.
+// Bump CACHE whenever SHELL changes, including adding a JS or CSS file to a page.
+var CACHE = 'theconfessional-shell-v1';
+var SHELL = [
+  './',
+  './index.html',
+  './poweruser.html',
+  './manifest.json',
+  './assets/css/style.css',
+  './assets/css/jp-logo.css',
+  './assets/icons/icon.svg',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/jpLogo-animated.svg',
+  './assets/icons/jpLogo-white-rotated-2000.png',
+  './assets/images/hero.png',
+  './assets/js/config/sheets-config.js',
+  './assets/js/utils/api.js',
+  './assets/js/utils/account-session.js',
+  './assets/js/utils/formatters.js',
+  './assets/js/utils/claims-state.js',
+  './assets/js/utils/image-compress.js',
+  './assets/js/components/name-combobox.js',
+  './assets/js/components/share-claim-dialog.js',
+  './assets/js/components/product-row.js',
+  './assets/js/components/financial-overview.js',
+  './assets/js/components/jp-logo.js',
+  './assets/js/components/user-admin.js',
+  './assets/js/pages/claims.js',
+  './assets/js/pages/poweruser.js',
+  './assets/js/main.js'
+];
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(caches.open(CACHE).then(function (cache) {
+    return cache.addAll(SHELL);
+  }));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (key) { return key !== CACHE; }).map(function (key) {
+      return caches.delete(key);
+    }));
+  }));
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', function (event) {
+  var url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
+  event.respondWith(fetch(event.request).then(function (response) {
+    var copy = response.clone();
+    caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
+    return response;
+  }).catch(function () {
+    return caches.match(event.request);
+  }));
+});

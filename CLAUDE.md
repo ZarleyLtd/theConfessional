@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Bar Bill Claims (theConfessional).** A small app for claiming items on a bar bill. A user picks a bill date (only dates that have bills can be picked), identifies themselves, then taps icon buttons to claim or un-claim each unit. Greyed-out buttons are already claimed by someone else.
 
-The main app is the single page `index.html`, with `poweruser.html` alongside it. Everything is vanilla JS and plain CSS, with no build step. The backend is the Supabase Edge Function `theconfessional-api`. It uses Postgres schema `theConfessional` and a private Storage bucket, also named `theConfessional`, on the shared CursorSites Supabase project "Apps" (`yzyipxvlsoxfphwobfkb`).
+It is one installable app (`manifest.json`, `sw.js`). It has two pages: `index.html` for claims, and `poweruser.html` for God Mode. Everything is vanilla JS and plain CSS, with no build step. The backend is the Supabase Edge Function `theconfessional-api`. It uses Postgres schema `theConfessional` and a private Storage bucket, also named `theConfessional`, on the shared CursorSites Supabase project "Apps" (`yzyipxvlsoxfphwobfkb`).
 
 ## Dev server / port
 
@@ -38,10 +38,18 @@ There are no automated tests.
 
 - **JS load order in the HTML:** config → utils → components → pages → main.js.
   - `assets/js/config/sheets-config.js`
-  - `utils/` holds `api.js`, `formatters.js` and `claims-state.js` (the claim-slot state logic).
+  - `utils/` holds `api.js`, `account-session.js`, `formatters.js` and `claims-state.js` (the claim-slot state logic).
   - `components/` holds `name-combobox.js`, `product-row.js`, `share-claim-dialog.js` and `summary`. Each exposes a mount/render API.
+  - `components/user-admin.js` is the God Mode Users section.
   - `pages/claims.js` orchestrates the flow: date → name → bill → claims → submit.
-  - `main.js` is the entry point.
+  - `main.js` is the entry point for **both** pages. It registers `sw.js`, starts `ConfessionalSession`, then starts the claims page, or God Mode for admins only.
+- **Accounts** (Connect-style; see the `user-account` skill). There are three levels:
+  - **Guest:** no account. Types any name.
+  - **User:** connected. Their linked `config_names` name is prefilled, and they can still edit it.
+  - **Admin:** also sees the ⚡ button that opens God Mode, and manages users there (👥).
+
+  The username is called a **Nickname** in the UI and API, never "handle". Invites fix the name and level. Reset codes are separate from invites. The server enforces admin on every God Mode action (see `docs/api-contract.md`). Session storage keys: `confessionalSessionToken` and `confessionalSessionAccount`. Change event: `confessional-session-changed`.
+- **Installable app.** After adding or renaming any JS, CSS or icon file used by a page, add it to `SHELL` in `sw.js` and bump `CACHE`.
 - **No duplication.** Shared logic goes in utils or components.
 - **Backend.** `supabase/functions/theconfessional-api/index.ts` serves dates, bills, claims, config, financial APIs and bill upload. The API is described in `docs/api-contract.md`.
 - **Data.** Tables are defined in `supabase/migrations/`: `config_names`, `bills`, `bill_items`, `claims`, `payments`, `opening_balances`, and others. Don't change what a column means without updating both the Edge Function and the frontend. Bill images are referenced by `bills.image_path`.

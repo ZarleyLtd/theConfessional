@@ -36,6 +36,35 @@ Opening balances table: `user_name`, `as_of_date`, `balance`, `display_order` â€
 
 All responses must keep envelope: `{ error: string|null, data: unknown }`.
 
+## Accounts (Connect-style: nickname + password)
+
+The session token travels in the JSON body as `sessionToken` on POST, or as the `sessionToken` query parameter on admin GETs. `api.js` attaches it automatically.
+
+**Admin only.** An active account with `level: 'admin'` is required. Without one the response is `error: "Admin access required. Connect with an admin account."`. This covers:
+- GET: `getAllBillsFull`, `getBillsSummary`, `getBillFull`, `getAllTransactions`, `getUserBalanceInfo`
+- POST: `analyzeBillImage`, `completeBillUpload`, `updateBillTotalPaid`, `deleteBill`, `setBillOpen`, `recordPayment`, `updatePayment`, `deletePayment`, and every account admin action below.
+
+Everything else, including `submitClaims`, `getBillImage`, `getFinancialOverview` and `getUserStatement`, stays open to guests.
+
+`Account` = `{ id, nickname, name, level: 'user'|'admin' }`. `name` is the linked `config_names.name`.
+
+- POST `action=connect` payload `{ nickname, password }` -> `{ sessionToken, account: Account }`
+- POST `action=register` payload `{ inviteCode, nickname, password }` -> `{ sessionToken, account: Account }`. The invite fixes the name and level.
+- POST `action=resetPassword` payload `{ nickname, resetCode, newPassword }` -> `{ ok: true }`. This revokes all of the account's sessions.
+- POST `action=whoAmI` (session) -> `Account`, or `error: "Session expired. Connect again."`
+- POST `action=signOut` (session) -> `{ ok: true }`
+
+Admin:
+- POST `action=listAccounts` -> `{ accounts: [Account & { disabled, createdAt, lastSeenAt }], invites: [{ id, purpose, name, level, nickname, expiresAt, createdAt }], namesWithoutAccount: string[] }`
+- POST `action=createInvite` payload `{ name, level }` -> `{ code, name, level, expiresAt }`. The code is single-use, lasts 30 days, and is shown only once.
+- POST `action=issueResetCode` payload `{ accountId }` -> `{ code, nickname, expiresAt }`. The code is single-use and lasts 24 hours.
+- POST `action=revokeInvite` payload `{ inviteId }` -> `{ ok: true }`
+- POST `action=setAccountLevel` payload `{ accountId, level }` -> `{ ok: true, level }`
+- POST `action=setAccountDisabled` payload `{ accountId, disabled }` -> `{ ok: true, disabled }`. Disabling an account revokes its sessions.
+  - An admin can't change their own account, so at least one admin always remains.
+
+Tables: `accounts`, `invites` and `sessions`, from migration `20261127170000_theconfessional_accounts.sql`. Passwords are stored as bcrypt hashes. Codes and tokens are stored as SHA-256 hashes.
+
 Types:
 - `BillItem` = `{ rowIndex, category, description, quantity, unit_price, total_price }`
 - `Claim` = `{ date, userName, rowIndex, unitIndex, portionCount, portionIndex }`

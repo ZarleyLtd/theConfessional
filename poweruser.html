@@ -4,27 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Confessional · God Mode</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
   <link href="assets/css/style.css" rel="stylesheet">
 </head>
 <body>
   <div id="app" class="app app--poweruser">
+    <div id="account-bar" class="account-bar" data-page="poweruser"></div>
     <div id="poweruser-root"></div>
+    <footer class="app-credit">Created by <button type="button" class="jp-logo" aria-label="JP logo: tap to replay its animation"><img src="assets/icons/jpLogo-white-rotated-2000.png" alt="JP"></button></footer>
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="assets/js/config/sheets-config.js"></script>
   <script src="assets/js/utils/api.js"></script>
+  <script src="assets/js/utils/account-session.js"></script>
   <script src="assets/js/utils/image-compress.js"></script>
   <script src="assets/js/utils/formatters.js"></script>
   <script src="assets/js/utils/claims-state.js"></script>
   <script src="assets/js/components/share-claim-dialog.js"></script>
   <script src="assets/js/components/financial-overview.js"></script>
+  <script src="assets/js/components/user-admin.js"></script>
+  <script src="assets/js/components/jp-logo.js"></script>
   <script src="assets/js/pages/poweruser.js"></script>
-  <script>
-    (function () {
-      if (typeof PowerUserPage !== 'undefined') {
-        PowerUserPage.init(document.getElementById('poweruser-root'));
-      }
-    })();
-  </script>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>

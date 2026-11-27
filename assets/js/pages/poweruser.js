@@ -12,7 +12,7 @@
   function getSectionFromUrl() {
     if (typeof window === 'undefined' || !window.location) return null;
     var section = new URLSearchParams(window.location.search).get('section');
-    if (section === 'bills' || section === 'transactions' || section === 'financial' || section === 'payment') {
+    if (section === 'bills' || section === 'transactions' || section === 'financial' || section === 'payment' || section === 'users') {
       return section;
     }
     return null;
@@ -170,6 +170,7 @@
     html += '<button type="button" class="poweruser-nav__btn" data-section="transactions" title="Transactions" aria-label="Transactions"><span class="poweruser-nav__icon" aria-hidden="true">📜</span></button>';
     html += '<button type="button" class="poweruser-nav__btn" data-section="financial" title="Classic View" aria-label="Classic View"><span class="poweruser-nav__icon" aria-hidden="true">📊</span></button>';
     html += '<button type="button" class="poweruser-nav__btn" data-section="payment" title="Record Payment" aria-label="Record Payment"><span class="poweruser-nav__icon" aria-hidden="true">💰</span></button>';
+    html += '<button type="button" class="poweruser-nav__btn" data-section="users" title="Users" aria-label="Users"><span class="poweruser-nav__icon" aria-hidden="true">👥</span></button>';
     html += '</nav>';
     html += '<div class="poweruser-main-wrap">';
     html += '<section id="poweruser-review" class="poweruser-section poweruser-section--active" data-section="bills">';
@@ -188,6 +189,9 @@
     html += '</section>';
     html += '<section id="poweruser-payment" class="poweruser-section" data-section="payment">';
     html += '<div id="poweruser-payment-mount"></div>';
+    html += '</section>';
+    html += '<section id="poweruser-users" class="poweruser-section" data-section="users">';
+    html += '<div id="poweruser-users-mount"></div>';
     html += '</section>';
     html += '</div>';
     html += '</div></div>';
@@ -244,6 +248,7 @@
     if (pageState.section === 'transactions') renderTransactions();
     else if (pageState.section === 'financial') renderFinancialOverview();
     else if (pageState.section === 'payment') renderRecordPayment();
+    else if (pageState.section === 'users') UserAdmin.mount(document.getElementById('poweruser-users-mount'));
   }
 
   function renderTransactions() {

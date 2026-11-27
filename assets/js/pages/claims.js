@@ -1163,9 +1163,36 @@
     onBillSelectedContinue();
   }
 
+  /** A connected account's bar-bill name, or '' for a guest. */
+  function connectedName() {
+    var account = global.ConfessionalSession && ConfessionalSession.account();
+    return account ? account.name : '';
+  }
+
+  /**
+   * Fill the name in for a connected user (they can still edit it, like a guest).
+   * Only while the name box is showing, so connecting mid-claim never switches who is claiming.
+   */
+  function prefillConnectedName() {
+    var name = connectedName();
+    var input = document.getElementById('claims-name-input');
+    if (!name || !input) return;
+    state.userName = name;
+    input.value = name;
+  }
+
   var ClaimsPage = {
     init: function (el) {
       rootEl = el;
+      if (!state.userName) state.userName = connectedName();
+      var lastConnected = connectedName();
+      global.addEventListener('confessional-session-changed', function () {
+        // Only react when the connected account changes, not on every session refresh.
+        var now = connectedName();
+        if (now === lastConnected) return;
+        lastConnected = now;
+        prefillConnectedName();
+      });
       var deepLink = parseInitialDeepLink();
       if (deepLink) {
         openBillFromDeepLink(deepLink);

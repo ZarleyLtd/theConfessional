@@ -4,6 +4,20 @@ import {
   decode as base64Decode,
   encode as base64Encode,
 } from "https://deno.land/std@0.208.0/encoding/base64.ts";
+import {
+  connectAccount,
+  createInvite,
+  issueResetCode,
+  listAccounts,
+  registerAccount,
+  requireAdmin,
+  resetAccountPassword,
+  revokeInvite,
+  setAccountDisabled,
+  setAccountLevel,
+  signOutAccount,
+  whoAmIAccount,
+} from "./accounts.ts";
 
 const SCHEMA = "theConfessional";
 const BUCKET = "theConfessional";
@@ -2194,10 +2208,36 @@ async function deletePayment(
   return { ok: true, id };
 }
 
+// God Mode actions: only an admin account's session may call these.
+const ADMIN_GET_ACTIONS = new Set([
+  "getAllBillsFull",
+  "getBillsSummary",
+  "getBillFull",
+  "getAllTransactions",
+  "getUserBalanceInfo",
+]);
+const ADMIN_POST_ACTIONS = new Set([
+  "analyzeBillImage",
+  "completeBillUpload",
+  "updateBillTotalPaid",
+  "deleteBill",
+  "setBillOpen",
+  "recordPayment",
+  "updatePayment",
+  "deletePayment",
+  "listAccounts",
+  "createInvite",
+  "issueResetCode",
+  "revokeInvite",
+  "setAccountLevel",
+  "setAccountDisabled",
+]);
+
 async function doGet(sb: ReturnType<typeof createClient>, url: URL) {
   const action = url.searchParams.get("action") || "";
   const out: { error: string | null; data: unknown } = { error: null, data: null };
   try {
+    if (ADMIN_GET_ACTIONS.has(action)) await requireAdmin(sb, url.searchParams.get("sessionToken"));
     if (action === "dates") out.data = await getDatesWithBills(sb);
     else if (action === "bill") out.data = await getBillForDate(sb, url.searchParams.get("date") || "");
     else if (action === "claims") out.data = await getClaimsForDate(sb, url.searchParams.get("date") || "");
@@ -2232,7 +2272,19 @@ async function doPost(sb: ReturnType<typeof createClient>, req: Request) {
   const action = String(body.action || "");
   const out: { error: string | null; data: unknown } = { error: null, data: null };
   try {
+    const admin = ADMIN_POST_ACTIONS.has(action) ? await requireAdmin(sb, body.sessionToken) : null;
     if (action === "submitClaims") out.data = await submitClaims(sb, body);
+    else if (action === "connect") out.data = await connectAccount(sb, req, body);
+    else if (action === "register") out.data = await registerAccount(sb, req, body);
+    else if (action === "resetPassword") out.data = await resetAccountPassword(sb, req, body);
+    else if (action === "whoAmI") out.data = await whoAmIAccount(sb, body.sessionToken);
+    else if (action === "signOut") out.data = await signOutAccount(sb, body.sessionToken);
+    else if (action === "listAccounts") out.data = await listAccounts(sb);
+    else if (action === "createInvite") out.data = await createInvite(sb, body);
+    else if (action === "issueResetCode") out.data = await issueResetCode(sb, body);
+    else if (action === "revokeInvite") out.data = await revokeInvite(sb, body);
+    else if (action === "setAccountLevel") out.data = await setAccountLevel(sb, admin!, body);
+    else if (action === "setAccountDisabled") out.data = await setAccountDisabled(sb, admin!, body);
     else if (action === "analyzeBillImage") out.data = await analyzeBillImage(sb, body);
     else if (action === "completeBillUpload") out.data = await completeBillUpload(sb, body);
     else if (action === "updateBillTotalPaid") out.data = await updateBillTotalPaid(sb, body);
