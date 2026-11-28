@@ -617,6 +617,57 @@
         openPaymentRecordModal(data);
       });
     }
+    keepPaymentRowsPaired(mount.querySelector('.payment-record__names'));
+  }
+
+  /**
+   * Stops the last row of payment name buttons holding a lone button: if it would,
+   * a line break pulls the previous row's last button down to join it. Re-runs when
+   * the container's width changes (including when the section first becomes visible).
+   */
+  function keepPaymentRowsPaired(container) {
+    if (!container) return;
+    var lastWidth = -1;
+
+    function layout() {
+      var oldBreaks = container.querySelectorAll('.payment-record__row-break');
+      for (var b = 0; b < oldBreaks.length; b++) container.removeChild(oldBreaks[b]);
+      var btns = container.querySelectorAll('.payment-record__name-btn');
+      if (btns.length < 3) return;
+      var rows = [];
+      var top = null;
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i].offsetTop !== top) {
+          rows.push([]);
+          top = btns[i].offsetTop;
+        }
+        rows[rows.length - 1].push(btns[i]);
+      }
+      if (rows.length < 2) return;
+      var last = rows[rows.length - 1];
+      var prev = rows[rows.length - 2];
+      if (last.length !== 1 || prev.length < 3) return;
+      var brk = document.createElement('span');
+      brk.className = 'payment-record__row-break';
+      brk.setAttribute('aria-hidden', 'true');
+      container.insertBefore(brk, prev[prev.length - 1]);
+    }
+
+    if (typeof ResizeObserver === 'undefined') {
+      layout();
+      return;
+    }
+    var observer = new ResizeObserver(function () {
+      if (!container.isConnected) {
+        observer.disconnect();
+        return;
+      }
+      var width = container.clientWidth;
+      if (width === 0 || width === lastWidth) return;
+      lastWidth = width;
+      layout();
+    });
+    observer.observe(container);
   }
 
   function findPaymentUser(data, userName) {

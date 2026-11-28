@@ -2,7 +2,7 @@
 // Precaches the app shell; network-first for same-origin GETs, cache fallback when offline.
 // Backend (Supabase) and CDN requests are other origins and are never cached.
 // Bump CACHE whenever SHELL changes, including adding a JS or CSS file to a page.
-var CACHE = 'theconfessional-shell-v5';
+var CACHE = 'theconfessional-shell-v8';
 var SHELL = [
   './',
   './index.html',
