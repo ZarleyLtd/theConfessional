@@ -26,7 +26,7 @@ This contract is implemented by `supabase/functions/theconfessional-api/index.ts
 - POST `action=setBillOpen` payload `{ date, open }` -> `{ ok: true, open }`
 - GET `action=getFinancialOverview` -> `{ billDate, rows[], footer, balances[] }`
 - GET `action=getUserBalanceInfo` -> `{ users: [{ userName, balance, latestBillDue, latestBillDate }] }`
-- GET `action=getAllTransactions` -> `{ transactions: [{ date, type: 'opening'|'bill'|'payment', description, amount, billDate, userName }] }` — description format: `{Name} - Opening balance|Bill|Payment`
+- GET `action=getAllTransactions` -> `{ transactions: [{ date, type: 'opening'|'bill'|'payment', description, amount, billDate, userName }] }` — description format: `{Name} - Opening balance|Bill|Payment`. Sorted newest date first; within a date: payments (most recently recorded first), then bills (display order), then opening balances
 - GET `action=getUserStatement&userName=X` -> `{ userName, currentBalance, transactions[] }` — bill transactions include optional `foodItems` (comma-separated claimed items)
 - POST `action=recordPayment` payload `{ userName, paymentDate, amount }` -> `{ ok: true, paymentDate, userName, amount }`
 

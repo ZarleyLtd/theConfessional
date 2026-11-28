@@ -216,6 +216,17 @@
 
       if (readOnly) {
         btn.classList.add('claims-slot-btn--readonly');
+        // Read-only still answers "who claimed this?" for someone else's slot
+        if (slotState === 'claimed-by-other' && options.onClaimedByOtherClick) {
+          btn.classList.add('claims-slot-btn--readonly-info');
+          (function (rowIdx, unitIdx, buttonEl) {
+            buttonEl.addEventListener('click', function () {
+              var claimant = buttonEl.getAttribute('data-claimant') || 'someone else';
+              options.onClaimedByOtherClick(rowIdx, unitIdx, claimant, buttonEl);
+            });
+            buttonEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+          })(r, u, btn);
+        }
       } else {
         (function (rowIdx, unitIdx, st, buttonEl) {
           buttonEl.addEventListener('click', function () {

@@ -2130,6 +2130,10 @@ async function getAllTransactions(sb: ReturnType<typeof createClient>) {
     const ta = typeOrder[a.type] ?? 9;
     const tb = typeOrder[b.type] ?? 9;
     if (ta !== tb) return ta - tb;
+    // Same-day payments: most recently recorded first (higher id = newer)
+    if (a.type === "payment" && b.type === "payment") {
+      return (b.paymentId || 0) - (a.paymentId || 0);
+    }
     const ao = orderIndex[a.userName || ""] || 0;
     const bo = orderIndex[b.userName || ""] || 0;
     return ao - bo;

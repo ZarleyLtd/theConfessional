@@ -337,7 +337,9 @@
   }
 
   function buildClaimsPageUrl(date, userName) {
-    var url = new URL('index.html', window.location.href);
+    // Link to the folder, not index.html: static servers with "clean URLs" (e.g. `npx serve`)
+    // redirect index.html → /index and drop the query string.
+    var url = new URL('./', window.location.href);
     url.searchParams.set('date', date);
     url.searchParams.set('user', userName);
     return url.pathname + url.search;

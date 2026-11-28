@@ -548,7 +548,7 @@
             else delete state.portionClaimModeByGroup[rk];
           };
         })(rowKey),
-        onClaimedByOtherClick: state.isReviewMode ? undefined : function (rowIndex, unitIndex, claimantName, buttonEl) {
+        onClaimedByOtherClick: function (rowIndex, unitIndex, claimantName, buttonEl) {
           showClaimedByOtherMessage(claimantName, buttonEl);
         },
         readOnly: state.isReviewMode
@@ -719,15 +719,17 @@
       if (!item) continue;
       var unit = parseFloat(item.unit_price) || 0;
       var frac = ClaimsState.selectionFraction(slot);
-      subtotal += unit * frac;
+      var lineAmount = unit * frac;
+      subtotal += lineAmount;
       var desc = String(item.description || 'Item').trim() || 'Item';
       var portionCount = ClaimsState.isShareSelection(slot) ? slot.portionCount : 1;
       var portions = ClaimsState.isShareSelection(slot) ? slot.portions.length : 1;
       var groupKey = desc.toLowerCase() + '|p' + portionCount + '|' + Math.round(unit * 100);
       if (!byGroup[groupKey]) {
-        byGroup[groupKey] = { description: desc, portions: 0, portionCount: portionCount };
+        byGroup[groupKey] = { description: desc, portions: 0, portionCount: portionCount, amount: 0 };
       }
       byGroup[groupKey].portions += portions;
+      byGroup[groupKey].amount += lineAmount;
     }
 
     var totalPaid = (bill && bill.metadata && bill.metadata.totalPaid != null)
@@ -747,7 +749,10 @@
         var g = byGroup[names[n]];
         var qty = ClaimsState.formatQuantityLabel(g.portions, g.portionCount);
         var qtyText = qty ? ' ' + qty : '';
-        listHtml += '<p class="claims-selection__item">' + escapeHtml(g.description) + qtyText + '</p>';
+        listHtml += '<p class="claims-selection__item">' +
+          '<span class="claims-selection__item-name">' + escapeHtml(g.description) + qtyText + '</span>' +
+          '<span class="claims-selection__item-amount">' + formatSelectionMoney(g.amount) + '</span>' +
+          '</p>';
       }
     }
 
