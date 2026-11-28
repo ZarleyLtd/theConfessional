@@ -1108,6 +1108,25 @@ body {
   max-width: 56rem;
   margin-left: auto;
   margin-right: auto;
+  background: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Bill views run edge to edge inside the bill block */
+.app--poweruser .poweruser-bill-body {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+}
+.app--poweruser .poweruser-view-tab-bar {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+.app--poweruser .poweruser-view-panel {
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 0;
 }
 .claims-hero--godmode {
   padding-top: 0.5rem;
