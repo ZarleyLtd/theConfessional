@@ -43,7 +43,7 @@ There are no automated tests.
   - `components/user-admin.js` is the God Mode Users section.
   - `pages/claims.js` orchestrates the flow: date → name → bill → claims → submit.
   - `main.js` is the entry point for **both** pages. It registers `sw.js`, starts `ConfessionalSession`, then starts the claims page, or God Mode for admins only.
-- **Accounts** (Connect-style; see the `user-account` skill). There are three levels:
+- **Accounts** (Connect-style; see the `jp-user-account` skill). There are three levels:
   - **Guest:** no account. Types any name.
   - **User:** connected. Their linked `config_names` name is prefilled, and they can still edit it.
   - **Admin:** also sees the ⚡ button that opens God Mode, and manages users there (👥).
