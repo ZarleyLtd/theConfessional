@@ -1,5 +1,5 @@
 /**
- * Entry point for both pages (index.html and poweruser.html):
+ * Entry point for every page (index.html, poweruser.html and feedback.html):
  * registers the service worker, starts the account session, then starts the page.
  * God Mode (poweruser) only starts for an admin account; others see a Connect prompt.
  */
@@ -13,6 +13,11 @@
   var claimsRoot = document.getElementById('claims-root');
   if (claimsRoot && typeof ClaimsPage !== 'undefined') {
     ClaimsPage.init(claimsRoot);
+  }
+
+  var feedbackRoot = document.getElementById('feedback-root');
+  if (feedbackRoot && typeof FeedbackPage !== 'undefined') {
+    FeedbackPage.init(feedbackRoot);
   }
 
   var powerRoot = document.getElementById('poweruser-root');

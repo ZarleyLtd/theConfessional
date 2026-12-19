@@ -5,10 +5,12 @@ import {
   encode as base64Encode,
 } from "https://deno.land/std@0.208.0/encoding/base64.ts";
 import {
+  changePassword,
   connectAccount,
   createInvite,
   issueResetCode,
   listAccounts,
+  previewInvite,
   registerAccount,
   requireAdmin,
   resetAccountPassword,
@@ -18,6 +20,7 @@ import {
   signOutAccount,
   whoAmIAccount,
 } from "./accounts.ts";
+import { dispatchFeedback, FEEDBACK_ACTIONS } from "./feedback.ts";
 
 const SCHEMA = "theConfessional";
 const BUCKET = "theConfessional";
@@ -2310,10 +2313,13 @@ async function doPost(sb: ReturnType<typeof createClient>, req: Request) {
   const out: { error: string | null; data: unknown } = { error: null, data: null };
   try {
     const admin = ADMIN_POST_ACTIONS.has(action) ? await requireAdmin(sb, body.sessionToken) : null;
-    if (action === "submitClaims") out.data = await submitClaims(sb, body);
+    if (FEEDBACK_ACTIONS.has(action)) out.data = await dispatchFeedback(sb, action, body);
+    else if (action === "submitClaims") out.data = await submitClaims(sb, body);
     else if (action === "connect") out.data = await connectAccount(sb, req, body);
     else if (action === "register") out.data = await registerAccount(sb, req, body);
     else if (action === "resetPassword") out.data = await resetAccountPassword(sb, req, body);
+    else if (action === "changePassword") out.data = await changePassword(sb, req, body);
+    else if (action === "previewInvite") out.data = await previewInvite(sb, req, body);
     else if (action === "whoAmI") out.data = await whoAmIAccount(sb, body.sessionToken);
     else if (action === "signOut") out.data = await signOutAccount(sb, body.sessionToken);
     else if (action === "listAccounts") out.data = await listAccounts(sb);

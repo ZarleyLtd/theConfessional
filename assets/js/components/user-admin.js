@@ -17,28 +17,19 @@
     return isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   }
 
-  function load(codeNotice) {
+  function load() {
     if (!mountEl) return;
     mountEl.innerHTML = '<p class="poweruser-loading">Loading users…</p>';
     ClaimsAPI.listAccounts()
-      .then(function (data) { render(data, codeNotice); })
+      .then(function (data) { render(data); })
       .catch(function (err) {
         mountEl.innerHTML = '<p class="poweruser-error">' + esc(err.message || 'Could not load users.') + '</p>';
       });
   }
 
-  function render(data, codeNotice) {
+  function render(data) {
     var me = (global.ConfessionalSession && ConfessionalSession.account()) || {};
     var html = '<div class="user-admin">';
-
-    if (codeNotice) {
-      html += '<div class="user-admin__code" role="status">' +
-        '<p class="user-admin__code-label">' + esc(codeNotice.label) + '</p>' +
-        '<p class="user-admin__code-value">' + esc(codeNotice.code) + '</p>' +
-        '<p class="user-admin__code-note">' + esc(codeNotice.note) + '</p>' +
-        '<button type="button" class="claims-share-btn" data-copy="' + esc(codeNotice.code) + '">Copy code</button>' +
-        '</div>';
-    }
 
     html += '<h2 class="user-admin__title">Invite someone</h2>';
     if (data.namesWithoutAccount.length) {
@@ -74,7 +65,7 @@
             '<select class="user-admin__select" data-level="' + esc(a.id) + '" aria-label="Level for ' + esc(a.name) + '">' +
             '<option value="user"' + (a.level === 'user' ? ' selected' : '') + '>User</option>' +
             '<option value="admin"' + (a.level === 'admin' ? ' selected' : '') + '>Admin</option></select>' +
-            '<button type="button" class="claims-share-btn" data-reset="' + esc(a.id) + '">Reset code</button>' +
+            '<button type="button" class="claims-share-btn" data-reset="' + esc(a.id) + '" data-who="' + esc(a.name + ' (' + a.nickname + ')') + '">Reset code</button>' +
             '<button type="button" class="claims-share-btn" data-disable="' + esc(a.id) + '" data-disabled="' + (a.disabled ? '1' : '') + '">' +
             (a.disabled ? 'Enable' : 'Disable') + '</button></div>';
         }
@@ -115,11 +106,16 @@
       var name = form.elements.name.value;
       var level = form.elements.level.value;
       ClaimsAPI.createInvite({ name: name, level: level }).then(function (r) {
-        load({
-          label: 'Invite code for ' + r.name + (r.level === 'admin' ? ' (admin)' : ''),
+        load();
+        var link = CodeDialog.inviteLink(r.code);
+        CodeDialog.show({
+          title: 'Invite for ' + r.name + (r.level === 'admin' ? ' (admin)' : ''),
+          intro: 'Send it to ' + esc(r.name) + '. The link opens Register with the code filled in; they choose a nickname and a password.',
           code: r.code,
-          note: 'Send this to them. They tap Connect → Register, enter the code and choose a nickname and password. ' +
-            'It works once and expires ' + shortDate(r.expiresAt) + '. It is not shown again.'
+          expiresAt: r.expiresAt,
+          link: link,
+          message: CodeDialog.inviteMessage({ name: r.name, level: r.level, link: link, code: r.code, expiresAt: r.expiresAt }),
+          shareLabel: 'Share invite'
         });
       }).catch(showError);
     });
@@ -135,18 +131,20 @@
     mountEl.addEventListener('click', function (e) {
       var btn = e.target.closest('button');
       if (!btn) return;
-      if (btn.hasAttribute('data-copy')) {
-        var code = btn.getAttribute('data-copy');
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(code).then(function () { btn.textContent = 'Copied'; }, function () {});
-        }
-      } else if (btn.hasAttribute('data-reset')) {
+      if (btn.hasAttribute('data-reset')) {
+        var who = btn.getAttribute('data-who') || 'them';
+        if (!confirm('Make a reset code for ' + who + '?\n\nYou send them a link that opens Reset password with their nickname and the code filled in. It works once, for 24 hours.')) return;
         ClaimsAPI.issueResetCode({ accountId: btn.getAttribute('data-reset') }).then(function (r) {
-          load({
-            label: 'Reset code for ' + r.nickname,
+          load();
+          var link = CodeDialog.resetLink(r.code, r.nickname);
+          CodeDialog.show({
+            title: 'Reset code for ' + r.nickname,
+            intro: 'Send it to ' + esc(r.nickname) + '. The link opens Reset password with their nickname and the code filled in.',
             code: r.code,
-            note: 'They tap Connect → Forgot password and enter this code with a new password. ' +
-              'It works once and expires in 24 hours. It is not shown again.'
+            expiresAt: r.expiresAt,
+            link: link,
+            message: CodeDialog.resetMessage({ nickname: r.nickname, link: link, code: r.code, expiresAt: r.expiresAt }),
+            shareLabel: 'Share code'
           });
         }).catch(showError);
       } else if (btn.hasAttribute('data-disable')) {

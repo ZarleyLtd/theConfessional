@@ -8,15 +8,17 @@
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.json">
+  <link href="assets/css/feedback-report.css" rel="stylesheet">
   <link href="assets/css/style.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="claims">
   <div id="app" class="app">
     <div id="account-bar" class="account-bar" data-page="claims"></div>
-    <div id="claims-root"></div>
+    <main id="claims-root"></main>
     <footer class="app-credit">Created by <button type="button" class="jp-logo" aria-label="JP logo: tap to replay its animation"><img src="assets/icons/jpLogo-white-rotated-2000.png" alt="JP"></button></footer>
   </div>
   <script src="assets/js/config/sheets-config.js"></script>
+  <script src="assets/js/config/feedback-config.js"></script>
   <script src="assets/js/utils/api.js"></script>
   <script src="assets/js/utils/account-session.js"></script>
   <script src="assets/js/utils/formatters.js"></script>
@@ -26,6 +28,7 @@
   <script src="assets/js/components/product-row.js"></script>
   <script src="assets/js/components/financial-overview.js"></script>
   <script src="assets/js/components/jp-logo.js"></script>
+  <script src="assets/js/components/feedback-report.js"></script>
   <script src="assets/js/pages/claims.js"></script>
   <script src="assets/js/main.js"></script>
 </body>

@@ -170,7 +170,6 @@
     html += '<button type="button" class="poweruser-nav__btn" data-section="transactions" title="Transactions" aria-label="Transactions"><span class="poweruser-nav__icon" aria-hidden="true">📜</span></button>';
     html += '<button type="button" class="poweruser-nav__btn" data-section="financial" title="Classic View" aria-label="Classic View"><span class="poweruser-nav__icon" aria-hidden="true">📊</span></button>';
     html += '<button type="button" class="poweruser-nav__btn" data-section="payment" title="Record Payment" aria-label="Record Payment"><span class="poweruser-nav__icon" aria-hidden="true">💰</span></button>';
-    html += '<button type="button" class="poweruser-nav__btn" data-section="users" title="Users" aria-label="Users"><span class="poweruser-nav__icon" aria-hidden="true">👥</span></button>';
     html += '</nav>';
     html += '<div class="poweruser-main-wrap">';
     html += '<section id="poweruser-review" class="poweruser-section poweruser-section--active" data-section="bills">';
@@ -2276,6 +2275,10 @@
   }
 
   var PowerUserPage = {
+    /** Open a section from outside the page, e.g. Users from the account bar's ⚙️ tray. */
+    showSection: function (section) {
+      if (rootEl) switchSection(section);
+    },
     init: function (el) {
       rootEl = el;
       var urlSection = getSectionFromUrl();
