@@ -239,7 +239,49 @@ export async function resetAccountPassword(sb: Sb, req: Request, body: Record<st
     updated_at: new Date().toISOString(),
   }).eq("id", account.id));
   await revokeAllSessions(sb, String(account.id));
+  // Connected with the new password on this device; every other device is signed out.
+  const fresh = check(await sb.from("accounts")
+    .select("id, nickname, config_name, level").eq("id", account.id).single()) as Record<string, unknown>;
+  return { ok: true, sessionToken: await issueSession(sb, String(account.id)), account: publicAccount(fresh) };
+}
+
+/** Signed in: a new password, given the current one. Ends the account's other sessions, keeps this one. */
+export async function changePassword(sb: Sb, req: Request, body: Record<string, unknown>) {
+  const actor = await readSession(sb, body.sessionToken);
+  if (!actor) throw new Error(SESSION_EXPIRED);
+  rateCheck("chpw:" + clientIp(req));
+  rateCheck("chpw-a:" + actor.id, 8);
+  const current = String(body.currentPassword ?? "");
+  const next = String(body.newPassword ?? "");
+  validatePassword(next);
+  const row = check(await sb.from("accounts")
+    .select("password_hash").eq("id", actor.id).maybeSingle()) as Record<string, unknown> | null;
+  if (!row || !bcrypt.compareSync(current, String(row.password_hash))) {
+    throw new Error("Current password is wrong.");
+  }
+  check(await sb.from("accounts").update({
+    password_hash: bcrypt.hashSync(next, BCRYPT_COST),
+    updated_at: new Date().toISOString(),
+  }).eq("id", actor.id));
+  check(await sb.from("sessions").update({ revoked_at: new Date().toISOString() })
+    .eq("account_id", actor.id).neq("id", actor.sessionId).is("revoked_at", null));
   return { ok: true };
+}
+
+/** No sign-in: what an unused invite is for, shown on the Register form. */
+export async function previewInvite(sb: Sb, req: Request, body: Record<string, unknown>) {
+  rateCheck("preview:" + clientIp(req), 30);
+  const inviteCode = normCode(body.inviteCode);
+  if (!inviteCode) throw new Error("Invite code is required.");
+  const invite = check(await sb.from("invites")
+    .select("config_name, level, expires_at")
+    .eq("code_hash", await sha256Hex(inviteCode))
+    .eq("purpose", "register")
+    .is("used_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .maybeSingle()) as Record<string, unknown> | null;
+  if (!invite) throw new Error("This invite code is wrong, used or expired. Ask for a new one.");
+  return { name: invite.config_name, level: invite.level, expiresAt: invite.expires_at };
 }
 
 export async function signOutAccount(sb: Sb, token: unknown) {

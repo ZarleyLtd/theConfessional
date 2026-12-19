@@ -50,7 +50,9 @@ Everything else, including `submitClaims`, `getBillImage`, `getFinancialOverview
 
 - POST `action=connect` payload `{ nickname, password }` -> `{ sessionToken, account: Account }`
 - POST `action=register` payload `{ inviteCode, nickname, password }` -> `{ sessionToken, account: Account }`. The invite fixes the name and level.
-- POST `action=resetPassword` payload `{ nickname, resetCode, newPassword }` -> `{ ok: true }`. This revokes all of the account's sessions.
+- POST `action=resetPassword` payload `{ nickname, resetCode, newPassword }` -> `{ ok: true, sessionToken, account: Account }`. This revokes all of the account's sessions, then connects this device with the new password.
+- POST `action=previewInvite` payload `{ inviteCode }` -> `{ name, level, expiresAt }` for an unused, unexpired invite. No sign-in; rate-limited per IP.
+- POST `action=changePassword` (session) payload `{ currentPassword, newPassword }` -> `{ ok: true }`. A wrong current password gives "Current password is wrong." Revokes the account's other sessions and keeps this one. Rate-limited per IP and per account.
 - POST `action=whoAmI` (session) -> `Account`, or `error: "Session expired. Connect again."`
 - POST `action=signOut` (session) -> `{ ok: true }`
 
@@ -64,6 +66,23 @@ Admin:
   - An admin can't change their own account, so at least one admin always remains.
 
 Tables: `accounts`, `invites` and `sessions`, from migration `20261127170000_theconfessional_accounts.sql`. Passwords are stored as bcrypt hashes. Codes and tokens are stored as SHA-256 hashes.
+
+## Feedback reports (report button and Reports page)
+
+Spec: `cursor-sites-shared/feedback/FEEDBACK_REPORT.md`. Code: `supabase/functions/theconfessional-api/feedback.ts`. All POST, all need a session (`error: "Session expired. Connect again."` without one).
+
+Who: **send** = admins only for now (`mayReport()`, kept in step with `canReport()` in `assets/js/config/feedback-config.js`). **Read** = the reporter (own reports) and admins (all). **Edit / delete** = the reporter while the report is `new`, admins always. **Review** (`setFeedbackStatus`) = admins.
+
+`Report` = `{ id, reporterNickname, reporterRole: 'admin'|'user', mine, kind: 'bug'|'idea', description, page, url, appVersion, imageCount, status: 'new'|'planned'|'done'|'declined'|'duplicate', reviewNote, planRef, duplicateOf, reviewedAt, createdAt, updatedAt }`; the full form adds `context`, `pageText` and `images: [{ url }]` (signed, 1 hour).
+
+- POST `action=submitFeedback` payload `{ kind, description, page, url, appVersion, context, pageText, images: [{ base64, mimeType }] }` -> `{ success, id }`. Limits: description 5,000 characters, context 30 KB as JSON, page text 60 KB, 3 pictures of 1 MB each, 30 reports an hour per account. Secret URL parameters are removed. The server adds `context.barBillName`.
+- POST `action=listFeedback` payload `{ status ('all' or a status), before, limit, mine }` -> `{ success, reports: Report[], counts: { <status>: n }, nextBefore, canReport, canReview }`
+- POST `action=getFeedback` payload `{ id }` -> `{ success, report }` (full form)
+- POST `action=setFeedbackStatus` payload `{ id, status, reviewNote?, planRef?, duplicateOf? }` -> `{ success, report }`. `duplicateOf` is required for `duplicate`.
+- POST `action=editFeedback` payload `{ id, kind?, description?, images?: [{ index, base64, mimeType }], addImages?: [{ base64, mimeType }] }` -> `{ success, report }` (full form). `images` replaces the stored picture at that 0-based position.
+- POST `action=deleteFeedback` payload `{ id }` -> `{ success }`. Deletes the pictures too.
+
+Table `feedback_reports` (migration `20261219223902_theconfessional_feedback_reports.sql`); pictures in the private bucket `theconfessional-feedback` at `<reportId>/<n>.jpg`.
 
 Types:
 - `BillItem` = `{ rowIndex, category, description, quantity, unit_price, total_price }`

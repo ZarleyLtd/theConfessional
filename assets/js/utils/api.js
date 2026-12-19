@@ -83,6 +83,8 @@
     connect: function (payload) { return post('connect', payload); },
     register: function (payload) { return post('register', payload); },
     resetPassword: function (payload) { return post('resetPassword', payload); },
+    previewInvite: function (payload) { return post('previewInvite', payload); },
+    changePassword: function (payload) { return post('changePassword', payload); },
     whoAmI: function () { return post('whoAmI', {}); },
     signOut: function () { return post('signOut', {}); },
 
@@ -92,7 +94,15 @@
     issueResetCode: function (payload) { return post('issueResetCode', payload); },
     revokeInvite: function (payload) { return post('revokeInvite', payload); },
     setAccountLevel: function (payload) { return post('setAccountLevel', payload); },
-    setAccountDisabled: function (payload) { return post('setAccountDisabled', payload); }
+    setAccountDisabled: function (payload) { return post('setAccountDisabled', payload); },
+
+    // Feedback reports (feedback-config.js, pages/feedback.js); session required
+    submitFeedback: function (payload) { return post('submitFeedback', payload); },
+    listFeedback: function (payload) { return post('listFeedback', payload); },
+    getFeedback: function (payload) { return post('getFeedback', payload); },
+    setFeedbackStatus: function (payload) { return post('setFeedbackStatus', payload); },
+    editFeedback: function (payload) { return post('editFeedback', payload); },
+    deleteFeedback: function (payload) { return post('deleteFeedback', payload); }
   };
 
   global.ClaimsAPI = api;

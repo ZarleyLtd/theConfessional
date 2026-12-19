@@ -2904,6 +2904,30 @@ body {
 .account-bar__home:hover {
   background: #475569;
 }
+/* God Mode: ⚙️ reveals Users, Reports and Back to claims to its right */
+.account-bar__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.account-bar__tray {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.account-bar__tray[hidden] {
+  display: none;
+}
+.account-bar__cog {
+  padding: 0;
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.account-bar__cog--open {
+  border-color: #d97706;
+  background: #1e293b;
+}
 
 /* ---------- Account dialogs: Connect / Register / Reset / Account ---------- */
 .account-dialog {
@@ -3009,6 +3033,30 @@ body {
 .account-dialog__msg--success {
   color: #86efac;
 }
+.account-dialog__hint {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+/* Register / Reset opened while someone else is connected on this device */
+.account-dialog__notice {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid #d97706;
+  border-radius: 0.5rem;
+  background: rgba(245, 158, 11, 0.12);
+  font-size: 0.85rem;
+  color: #fde68a;
+}
+/* Register: who the invite is for (previewInvite) */
+.account-dialog__invite {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  color: #86efac;
+}
+.account-dialog__invite--error {
+  color: #fca5a5;
+}
 .account-dialog__footer {
   display: flex;
   flex-wrap: wrap;
@@ -3107,31 +3155,326 @@ body {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.user-admin__code {
+.user-admin__msg {
+  margin-top: 1rem;
+  color: #fca5a5;
+}
+
+/* ---------- Feedback reports: report button and dialog (feedback-report.js, feedback-config.js) ---------- */
+/* The shared files come from cursor-sites-shared/feedback/; the dialog borrows the account dialog's look. */
+:root {
+  --feedback-mark: #e11d48;
+}
+/* Lined up with the claims page's back-to-top button (48 px, 1.5rem from the bottom). */
+.feedback-fab {
+  --feedback-fab-bg: #1e293b;
+  --feedback-fab-color: #fbbf24;
+  --feedback-fab-border: #d97706;
+  bottom: calc(29px + env(safe-area-inset-bottom, 0px));
+}
+.feedback-dialog {
+  --feedback-accent: #f59e0b;
+  color: #f1f5f9;
+}
+.feedback-dialog .feedback-dialog__card {
+  width: min(92vw, 34rem);
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid #475569;
+  border-radius: 14px;
+  background: #1e293b;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
+}
+.feedback-dialog__aside a {
+  color: #fbbf24;
+  font-size: 0.875rem;
+}
+.feedback-dialog__field {
+  display: block;
+  margin: 0 0 0.75rem;
+}
+.feedback-dialog__field .account-dialog__label {
+  margin-top: 0;
+}
+.feedback-dialog__error {
+  margin: 0;
+  padding: 0 16px 8px;
+}
+.feedback-dialog__thumb {
+  border-color: #475569;
+}
+.claims-share-btn--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: #fbbf24;
+}
+.claims-share-btn--quiet:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.12);
+}
+.claims-share-btn--small {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+/* ---------- Reports page (feedback.html, pages/feedback.js) ---------- */
+.feedback-page {
+  position: relative;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding-top: 3rem;
+}
+.feedback-page__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+.feedback-page__intro {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+.feedback-page__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-bottom: 1rem;
-  padding: 0.9rem 1rem;
+  font-size: 0.875rem;
+  color: #cbd5e1;
+}
+.feedback-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feedback-row {
+  margin-bottom: 0.4rem;
+}
+.feedback-row__open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  background: rgba(30, 41, 59, 0.85);
+  color: #f1f5f9;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.feedback-row__open:hover {
+  background: #334155;
+}
+.feedback-row__badges {
+  display: flex;
+  gap: 0.35rem;
+}
+.feedback-row__title {
+  font-weight: 600;
+}
+.feedback-row__meta,
+.feedback-row__note {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+.feedback-row__note {
+  color: #fcd34d;
+}
+.feedback-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+  color: #e2e8f0;
+}
+.feedback-badge--bug { border-color: #f87171; color: #fca5a5; }
+.feedback-badge--idea { border-color: #60a5fa; color: #93c5fd; }
+.feedback-badge--new { background: #d97706; border-color: #d97706; color: #1e293b; }
+.feedback-badge--planned { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.feedback-badge--done { background: #15803d; border-color: #15803d; color: #fff; }
+.feedback-badge--declined,
+.feedback-badge--duplicate { background: #334155; color: #cbd5e1; }
+
+/* One report: a wide account dialog */
+.feedback-detail {
+  --feedback-accent: #f59e0b;
+  width: min(94vw, 36rem);
+  max-height: min(92vh, 900px);
+}
+.feedback-detail .account-dialog__inner {
+  max-height: min(92vh, 900px);
+}
+.feedback-detail .account-dialog__title .feedback-badge {
+  margin-left: 0.35rem;
+}
+.feedback-detail__desc {
+  margin-bottom: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.feedback-detail__edit .account-dialog__label {
+  margin-top: 0;
+}
+.feedback-detail__edit textarea,
+.feedback-detail__review textarea {
+  resize: vertical;
+}
+.feedback-detail__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0.75rem 0;
+}
+.feedback-detail__images img {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+}
+.feedback-detail__pic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+}
+.feedback-detail__pic.is-marked img,
+.feedback-detail__pic.is-new img {
+  border-color: #f59e0b;
+}
+.feedback-detail__pens {
+  display: flex;
+  gap: 4px;
+}
+.feedback-pen {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #475569;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #f1f5f9;
+  cursor: pointer;
+}
+.feedback-pen:hover {
+  background: #334155;
+}
+.feedback-detail__attach {
+  align-self: center;
+  margin: 0;
+}
+.feedback-detail__link,
+.feedback-detail__more summary {
+  color: #fbbf24;
+}
+.feedback-detail__reply {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d97706;
+  border-radius: 0.5rem;
+  background: rgba(245, 158, 11, 0.12);
+}
+.feedback-detail__review {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #334155;
+}
+.feedback-detail__sub {
+  margin: 0.9rem 0 0.35rem;
+  font-size: 0.95rem;
+}
+.feedback-detail__review .feedback-detail__sub {
+  margin-top: 0.25rem;
+}
+.feedback-detail__hint,
+.feedback-detail__muted {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+.feedback-detail__hint {
+  margin: 0.25rem 0 0.5rem;
+}
+.feedback-detail__planref {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.feedback-detail__more {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+.feedback-detail__more summary {
+  cursor: pointer;
+}
+.feedback-detail__fields {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.feedback-detail__fields th,
+.feedback-detail__fields td {
+  padding: 3px 6px;
+  border-bottom: 1px solid #334155;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.feedback-detail__fields small {
+  display: block;
+  font-weight: 400;
+  color: #94a3b8;
+}
+.feedback-detail__pre {
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: #0f172a;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.feedback-detail__delete {
+  margin-right: auto;
+}
+
+/* ---------- Code dialog: a fresh invite or reset code (code-dialog.js) ---------- */
+.code-dialog {
+  width: min(92vw, 400px);
+}
+.code-dialog__code {
+  margin: 8px 0 12px;
+  padding: 0.6rem 0.75rem;
   border: 1px solid #d97706;
   border-radius: 0.75rem;
   background: rgba(245, 158, 11, 0.12);
-}
-.user-admin__code-label {
-  margin: 0;
-  font-weight: 600;
-}
-.user-admin__code-value {
-  margin: 0.35rem 0;
   font-family: ui-monospace, Consolas, monospace;
   font-size: 1.6rem;
   font-weight: 700;
   letter-spacing: 0.15em;
+  text-align: center;
   color: #fbbf24;
+  user-select: all;
 }
-.user-admin__code-note {
-  margin: 0 0 0.6rem;
-  font-size: 0.85rem;
-  color: #cbd5e1;
+.code-dialog__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-.user-admin__msg {
-  margin-top: 1rem;
-  color: #fca5a5;
+.code-dialog__link {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.8rem;
+}
+.code-dialog__small {
+  margin: 12px 0 4px;
+  font-size: 0.8rem;
+  color: #94a3b8;
 }

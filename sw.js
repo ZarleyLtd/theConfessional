@@ -2,14 +2,17 @@
 // Precaches the app shell; network-first for same-origin GETs, cache fallback when offline.
 // Backend (Supabase) and CDN requests are other origins and are never cached.
 // Bump CACHE whenever SHELL changes, including adding a JS or CSS file to a page.
-var CACHE = 'theconfessional-shell-v12';
+var CACHE = 'theconfessional-shell-v15';
 var SHELL = [
   './',
   './index.html',
   './poweruser.html',
+  './feedback.html',
   './manifest.json',
   './assets/css/style.css',
   './assets/css/jp-logo.css',
+  './assets/css/feedback-report.css',
+  './assets/css/brief-message.css',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -17,19 +20,25 @@ var SHELL = [
   './assets/icons/jpLogo-white-rotated-2000.png',
   './assets/images/hero.png',
   './assets/js/config/sheets-config.js',
+  './assets/js/config/feedback-config.js',
   './assets/js/utils/api.js',
   './assets/js/utils/account-session.js',
   './assets/js/utils/formatters.js',
   './assets/js/utils/claims-state.js',
   './assets/js/utils/image-compress.js',
+  './assets/js/utils/brief-message.js',
   './assets/js/components/name-combobox.js',
   './assets/js/components/share-claim-dialog.js',
   './assets/js/components/product-row.js',
   './assets/js/components/financial-overview.js',
   './assets/js/components/jp-logo.js',
+  './assets/js/components/code-dialog.js',
   './assets/js/components/user-admin.js',
+  './assets/js/components/feedback-report.js',
+  './assets/js/vendor/modern-screenshot.js',
   './assets/js/pages/claims.js',
   './assets/js/pages/poweruser.js',
+  './assets/js/pages/feedback.js',
   './assets/js/main.js'
 ];
 

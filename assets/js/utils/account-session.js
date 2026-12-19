@@ -89,6 +89,7 @@
       ensureDialogs();
       renderBar();
       this.restore();
+      openCodeFromLink();
     }
   };
 
@@ -97,7 +98,7 @@
     global.dispatchEvent(new CustomEvent(EVENT_NAME));
   }
 
-  // ---------- Account bar (chip + ⚡) ----------
+  // ---------- Account bar (chip + ⚡; ⚙️ tray in God Mode) ----------
 
   function renderBar() {
     var bar = document.getElementById('account-bar');
@@ -109,6 +110,20 @@
         '<span aria-hidden="true">⚡</span></a>';
     }
     if (bar.getAttribute('data-page') === 'poweruser') {
+      // God Mode: a ⚙️ button that reveals Users, Reports and Back to claims to its right.
+      html += '<div class="account-bar__tools">' +
+        '<button type="button" class="account-bar__home account-bar__cog" data-account-tools aria-expanded="false" ' +
+        'aria-controls="account-bar-tray" title="More" aria-label="More: users, reports, back to claims">' +
+        '<span aria-hidden="true">⚙️</span></button>' +
+        '<div class="account-bar__tray" id="account-bar-tray" hidden>' +
+        '<a class="account-bar__home" href="poweruser.html?section=users" data-godmode-section="users" title="Users" aria-label="Users">' +
+        '<span aria-hidden="true">👥</span></a>' +
+        '<a class="account-bar__home" href="feedback.html" title="Reports" aria-label="Reports: bugs and ideas">' +
+        '<span aria-hidden="true">📣</span></a>' +
+        '<a class="account-bar__home" href="index.html" title="Back to claims" aria-label="Back to claims">' +
+        '<span aria-hidden="true">🍺</span></a>' +
+        '</div></div>';
+    } else if (bar.getAttribute('data-page') === 'feedback') {
       html += '<a class="account-bar__home" href="index.html" title="Back to claims" aria-label="Back to claims">' +
         '<span aria-hidden="true">🍺</span></a>';
     }
@@ -121,9 +136,35 @@
     bar.innerHTML = html;
   }
 
+  function setTrayOpen(open) {
+    var cog = document.querySelector('[data-account-tools]');
+    var tray = document.getElementById('account-bar-tray');
+    if (!cog || !tray) return;
+    tray.hidden = !open;
+    cog.setAttribute('aria-expanded', open ? 'true' : 'false');
+    cog.classList.toggle('account-bar__cog--open', open);
+  }
+
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-account-connect]')) openConnect();
     else if (e.target.closest('[data-account-menu]')) openMenu();
+    var cog = e.target.closest('[data-account-tools]');
+    if (cog) {
+      setTrayOpen(cog.getAttribute('aria-expanded') !== 'true');
+      return;
+    }
+    var section = e.target.closest('[data-godmode-section]');
+    if (section && global.PowerUserPage && PowerUserPage.showSection) {
+      e.preventDefault();
+      PowerUserPage.showSection(section.getAttribute('data-godmode-section'));
+      window.scrollTo(0, 0);
+    }
+    // Any other tap, including one of the tray's buttons, closes the tray.
+    setTrayOpen(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setTrayOpen(false);
   });
 
   // ---------- Dialogs ----------
@@ -154,7 +195,9 @@
       '<button type="submit" class="claims-share-btn claims-share-btn--primary">Connect</button>'),
     'account-register': dialogShell('account-register', 'Register',
       '<p class="account-dialog__note">An admin gives you a one-time invite code. Choose a nickname and password to connect with on any device.</p>' +
+      '<p class="account-dialog__notice" id="account-register-notice" hidden></p>' +
       field('account-register-code', 'Invite code', 'type="text" autocomplete="one-time-code" autocapitalize="characters" required') +
+      '<p class="account-dialog__invite" id="account-register-preview" hidden></p>' +
       field('account-register-nickname', 'Nickname', 'type="text" autocomplete="username" autocapitalize="none" required pattern="[A-Za-z0-9]{3,20}" title="3 to 20 letters or digits"') +
       field('account-register-password', 'Password', 'type="password" autocomplete="new-password" required minlength="8"') +
       field('account-register-password2', 'Confirm password', 'type="password" autocomplete="new-password" required minlength="8"'),
@@ -162,14 +205,23 @@
       '<button type="submit" class="claims-share-btn claims-share-btn--primary">Register</button>'),
     'account-reset': dialogShell('account-reset', 'Reset password',
       '<p class="account-dialog__note">Ask an admin for a one-time reset code, then choose a new password.</p>' +
+      '<p class="account-dialog__notice" id="account-reset-notice" hidden></p>' +
       field('account-reset-nickname', 'Nickname', 'type="text" autocomplete="username" autocapitalize="none" required') +
       field('account-reset-code', 'Reset code', 'type="text" autocomplete="one-time-code" autocapitalize="characters" required') +
       field('account-reset-password', 'New password', 'type="password" autocomplete="new-password" required minlength="8"'),
       '<button type="button" class="claims-share-btn" data-close>Cancel</button>' +
-      '<button type="submit" class="claims-share-btn claims-share-btn--primary">Update password</button>'),
+      '<button type="submit" class="claims-share-btn claims-share-btn--primary">Reset</button>'),
+    'account-change-password': dialogShell('account-change-password', 'Change password',
+      field('account-chpw-current', 'Current password', 'type="password" autocomplete="current-password" required maxlength="72"') +
+      field('account-chpw-new', 'New password', 'type="password" autocomplete="new-password" required minlength="8" maxlength="72"') +
+      '<p class="account-dialog__hint">At least 8 characters.</p>' +
+      field('account-chpw-new2', 'Type the new password again', 'type="password" autocomplete="new-password" required minlength="8" maxlength="72"') +
+      '<p class="account-dialog__hint">Your other devices are signed out; this one stays connected.</p>',
+      '<button type="button" class="claims-share-btn" data-close>Cancel</button>' +
+      '<button type="submit" class="claims-share-btn claims-share-btn--primary">Change</button>'),
     'account-menu': dialogShell('account-menu', 'Account',
       '<p class="account-dialog__who" id="account-menu-who"></p>',
-      '<button type="button" class="claims-share-btn" data-goto="account-reset">Reset password</button>' +
+      '<button type="button" class="claims-share-btn" data-goto="account-change-password">Change password</button>' +
       '<button type="button" class="claims-share-btn" data-switch>Switch account</button>' +
       '<button type="button" class="claims-share-btn claims-share-btn--primary" data-signout>Sign out</button>')
   };
@@ -188,8 +240,10 @@
         if (go) {
           var nick = (dlg.querySelector('input[autocomplete="username"]') || {}).value ||
             (Session.account() || {}).nickname || '';
+          var target = go.getAttribute('data-goto');
           dlg.close();
-          if (go.getAttribute('data-goto') === 'account-register') openDialog('account-register');
+          if (target === 'account-register') openRegister();
+          else if (target === 'account-change-password') openChangePassword();
           else openReset(nick);
         } else if (e.target.closest('[data-switch]')) {
           dlg.close();
@@ -225,12 +279,31 @@
         nickname: nickname,
         resetCode: val('account-reset-code'),
         newPassword: val('account-reset-password')
-      }).then(function () {
-        // A reset signs out every device, including this one.
-        if (Session.account()) Session.clear();
-        setTimeout(function () { openConnect(nickname, 'Password updated. Connect with your new password.'); }, 0);
+      }).then(function (r) {
+        // A reset signs out every device; this one is connected again with the new password.
+        if (r && r.sessionToken) Session.store(r.sessionToken, r.account);
+        else setTimeout(function () { openConnect(nickname, 'Password updated. Connect with your new password.'); }, 0);
       });
     }, 'Updating…');
+
+    onSubmit('account-change-password', function (val) {
+      if (val('account-chpw-new') !== val('account-chpw-new2')) {
+        return Promise.reject(new Error('The new passwords do not match.'));
+      }
+      return ClaimsAPI.changePassword({
+        currentPassword: val('account-chpw-current'),
+        newPassword: val('account-chpw-new')
+      }).then(function () {
+        setTimeout(function () {
+          openMenu();
+          setMsg('account-menu', 'Password changed. Your other devices are signed out.', false, true);
+        }, 0);
+      });
+    }, 'Changing…');
+
+    // Register: say who the invite is for as soon as the code is in.
+    var codeEl = document.getElementById('account-register-code');
+    codeEl.addEventListener('change', function () { previewInvite(codeEl.value); });
   }
 
   function onSubmit(id, run, busyText) {
@@ -274,9 +347,83 @@
     (nickname ? document.getElementById('account-connect-password') : nickEl).focus();
   }
 
-  function openReset(nickname) {
+  function openReset(nickname, code) {
     openDialog('account-reset');
     if (nickname) document.getElementById('account-reset-nickname').value = nickname;
+    if (code) document.getElementById('account-reset-code').value = code;
+    var a = Session.account();
+    var notice = document.getElementById('account-reset-notice');
+    var target = nickname || 'that nickname';
+    notice.innerHTML = a && a.nickname !== nickname
+      ? 'You are connected as <strong>' + esc(a.nickname) + '</strong> on this device; resetting connects you as <strong>' + esc(target) + '</strong> instead.'
+      : '';
+    notice.hidden = !notice.innerHTML;
+    focusFirstEmpty('account-reset', ['account-reset-nickname', 'account-reset-code', 'account-reset-password']);
+  }
+
+  function openRegister(code) {
+    openDialog('account-register');
+    var codeEl = document.getElementById('account-register-code');
+    if (code) codeEl.value = code;
+    var a = Session.account();
+    var notice = document.getElementById('account-register-notice');
+    notice.innerHTML = a
+      ? 'You are connected as <strong>' + esc(a.nickname) + '</strong> on this device; registering connects you as the new account instead.'
+      : '';
+    notice.hidden = !a;
+    showPreview('', false);
+    if (codeEl.value) previewInvite(codeEl.value);
+    focusFirstEmpty('account-register', ['account-register-code', 'account-register-nickname', 'account-register-password', 'account-register-password2']);
+  }
+
+  function openChangePassword() {
+    if (!Session.account()) return openConnect();
+    openDialog('account-change-password');
+    document.getElementById('account-chpw-current').focus();
+  }
+
+  function focusFirstEmpty(id, fieldIds) {
+    for (var i = 0; i < fieldIds.length; i++) {
+      var el = document.getElementById(fieldIds[i]);
+      if (el && !el.value) { el.focus(); return; }
+    }
+  }
+
+  function showPreview(html, isError) {
+    var el = document.getElementById('account-register-preview');
+    if (!el) return;
+    el.innerHTML = html || '';
+    el.hidden = !html;
+    el.className = 'account-dialog__invite' + (isError ? ' account-dialog__invite--error' : '');
+  }
+
+  /** Show who an invite is for (no sign-in needed). */
+  function previewInvite(code) {
+    var c = String(code || '').trim();
+    if (!c) return showPreview('', false);
+    ClaimsAPI.previewInvite({ inviteCode: c }).then(function (r) {
+      if (document.getElementById('account-register-code').value.trim() !== c) return;
+      showPreview('This invite is for <strong>' + esc(r.name) + '</strong>' + (r.level === 'admin' ? ', as an admin' : '') + '.', false);
+    }).catch(function (err) {
+      showPreview(esc((err && err.message) || 'This invite code could not be checked.'), true);
+    });
+  }
+
+  /**
+   * Invite and reset links from CodeDialog: ?invite=<code> opens Register, ?reset=<code>&handle=<nickname>
+   * opens Reset password, both filled in. The parameters leave the address at once.
+   */
+  function openCodeFromLink() {
+    var url;
+    try { url = new URL(global.location.href); } catch (e) { return; }
+    var invite = String(url.searchParams.get('invite') || '').trim();
+    var reset = String(url.searchParams.get('reset') || '').trim();
+    var handle = String(url.searchParams.get('handle') || '').trim().toLowerCase();
+    if (!invite && !reset) return;
+    ['invite', 'reset', 'handle'].forEach(function (k) { url.searchParams.delete(k); });
+    try { global.history.replaceState(null, '', url.pathname + url.search + url.hash); } catch (e) { /* ignore */ }
+    if (reset) openReset(handle, reset);
+    else openRegister(invite);
   }
 
   function openMenu() {
