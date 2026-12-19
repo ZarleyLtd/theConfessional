@@ -46,6 +46,32 @@ function responseJson(obj: unknown, status = 200): Response {
   });
 }
 
+const SELECT_PAGE_SIZE = 1000;
+
+/**
+ * Read every row of a query in pages. PostgREST caps a select at the
+ * project's max-rows (1000 by default) and drops the rest silently, so any
+ * whole-table read must page. `build` must return a fresh query with a
+ * stable, unique ordering so pages neither skip nor repeat rows.
+ */
+// deno-lint-ignore no-explicit-any
+async function selectAllRows<T = Record<string, unknown>>(build: () => any): Promise<T[]> {
+  const out: T[] = [];
+  let from = 0;
+  while (true) {
+    const { data, error } = await build().range(
+      from,
+      from + SELECT_PAGE_SIZE - 1,
+    );
+    if (error) throw new Error(error.message);
+    const rows = (data || []) as T[];
+    if (!rows.length) break;
+    out.push(...rows);
+    from += rows.length;
+  }
+  return out;
+}
+
 function formatDate(v: unknown): string | null {
   if (v == null || v === "") return null;
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
@@ -257,13 +283,11 @@ type ResolvedClaimRow = {
 };
 
 async function getDatesWithBills(sb: ReturnType<typeof createClient>) {
-  const { data, error } = await sb.from("bills").select("bill_date, open").not(
-    "open",
-    "is",
-    null,
-  ).order("bill_date", { ascending: true });
-  if (error) throw new Error(error.message);
-  return (data || []).map((r: { bill_date: string; open: boolean }) => ({
+  const data = await selectAllRows<{ bill_date: string; open: boolean }>(() =>
+    sb.from("bills").select("bill_date, open").not("open", "is", null)
+      .order("bill_date", { ascending: true })
+  );
+  return data.map((r) => ({
     date: formatDate(r.bill_date),
     open: r.open === true,
   })).filter((r: { date: string | null }) => !!r.date);
@@ -360,18 +384,24 @@ async function getBillImage(sb: ReturnType<typeof createClient>, date: string) {
 }
 
 async function getAllBillsFull(sb: ReturnType<typeof createClient>) {
-  const { data: billsData, error: billsErr } = await sb.from("bill_items").select(
-    "bill_date, row_index, category, description, quantity, unit_price, total_price",
-  ).order("bill_date", { ascending: true }).order("row_index", { ascending: true });
-  if (billsErr) throw new Error(billsErr.message);
-  const { data: metaData, error: metaErr } = await sb.from("bills").select(
-    "bill_date, open",
-  );
-  if (metaErr) throw new Error(metaErr.message);
-  const { data: claimsData, error: claimsErr } = await sb.from("claims").select(
-    "bill_date, user_name, row_index, unit_index, portion_count, portion_index",
-  );
-  if (claimsErr) throw new Error(claimsErr.message);
+  const [billsData, metaData, claimsData] = await Promise.all([
+    selectAllRows(() =>
+      sb.from("bill_items").select(
+        "bill_date, row_index, category, description, quantity, unit_price, total_price",
+      ).order("bill_date", { ascending: true })
+        .order("row_index", { ascending: true })
+        .order("id", { ascending: true })
+    ),
+    selectAllRows(() =>
+      sb.from("bills").select("bill_date, open")
+        .order("bill_date", { ascending: true })
+    ),
+    selectAllRows(() =>
+      sb.from("claims").select(
+        "bill_date, user_name, row_index, unit_index, portion_count, portion_index",
+      ).order("id", { ascending: true })
+    ),
+  ]);
 
   const itemsByDate: Record<string, Array<Record<string, unknown>>> = {};
   for (const row of billsData || []) {
@@ -1564,11 +1594,13 @@ function buildFinancialLedger(
 }
 
 async function loadFinancialBills(sb: ReturnType<typeof createClient>): Promise<FinBill[]> {
-  const full = await getAllBillsFull(sb);
-  const { data: metaData, error: metaErr } = await sb.from("bills").select(
-    "bill_date, total_paid",
-  );
-  if (metaErr) throw new Error(metaErr.message);
+  const [full, metaData] = await Promise.all([
+    getAllBillsFull(sb),
+    selectAllRows(() =>
+      sb.from("bills").select("bill_date, total_paid")
+        .order("bill_date", { ascending: true })
+    ),
+  ]);
   const paidByDate: Record<string, number | null> = {};
   for (const row of metaData || []) {
     const d = formatDate((row as { bill_date: string }).bill_date);
@@ -1619,11 +1651,12 @@ async function loadOpeningBalances(
 }
 
 async function loadPayments(sb: ReturnType<typeof createClient>): Promise<FinPayment[]> {
-  const { data, error } = await sb.from("payments").select(
-    "id, payment_date, user_name, amount",
-  ).order("payment_date", { ascending: true }).order("id", { ascending: true });
-  if (error) throw new Error(error.message);
-  return (data || []).map((r: { id: number; payment_date: string; user_name: string; amount: number }) => ({
+  const data = await selectAllRows<{ id: number; payment_date: string; user_name: string; amount: number }>(() =>
+    sb.from("payments").select("id, payment_date, user_name, amount")
+      .order("payment_date", { ascending: true })
+      .order("id", { ascending: true })
+  );
+  return data.map((r: { id: number; payment_date: string; user_name: string; amount: number }) => ({
     id: Number(r.id),
     paymentDate: formatDate(r.payment_date) as string,
     userName: String(r.user_name || "").trim(),
