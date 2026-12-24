@@ -3,7 +3,7 @@
 // Backend (Supabase) and CDN requests are other origins and are never cached.
 // Bump CACHE whenever SHELL changes, including adding a JS or CSS file to a page.
 var CACHE_PREFIX = 'theconfessional-shell-';
-var CACHE = CACHE_PREFIX + 'v16';
+var CACHE = CACHE_PREFIX + 'v17';
 var SHELL = [
   './',
   './index.html',
@@ -45,7 +45,8 @@ var SHELL = [
 
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) {
-    return cache.addAll(SHELL);
+    // Straight from the server, not the browser's own stored copies.
+    return cache.addAll(SHELL.map(function (path) { return new Request(path, { cache: 'reload' }); }));
   }));
   self.skipWaiting();
 });
@@ -66,7 +67,9 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   var url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
-  event.respondWith(fetch(event.request).then(function (response) {
+  // no-cache: ask the server whether each file has changed. GitHub Pages lets browsers reuse files for
+  // 10 minutes, so a new release would otherwise show up late, or half old and half new.
+  event.respondWith(fetch(event.request, { cache: 'no-cache' }).then(function (response) {
     var copy = response.clone();
     caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
     return response;
